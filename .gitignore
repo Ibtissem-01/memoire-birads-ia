@@ -1,0 +1,15 @@
+data/
+clean_dataset/
+results/
+processed_dataset/
+logs/
+final_dataset/
+figures/
+features/
+memoire_latex_redigé/
+bin.
+*.zip
+*.png
+lancement_complet.bat
+.vscode
+src/__pycache__/
