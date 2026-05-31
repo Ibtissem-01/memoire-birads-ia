@@ -26,7 +26,9 @@ def main():
     X_train, y_train, _ = load_features("train")
     X_val, y_val, _ = load_features("val")
     X_test, y_test, df_test = load_features("test")
-
+    
+    best_n_pca = None
+    best_c_value = None
     best_model = None
     best_threshold = 0.5
     best_f1 = -1
@@ -50,6 +52,12 @@ def main():
                 best_f1 = val_metrics["f1_macro"]
                 best_model = model
                 best_threshold = threshold
+                best_n_pca = n_pca
+                best_c_value = c_value
+
+    print(f"n_pca retenu : {best_n_pca}")
+    print(f"C retenu : {best_c_value}")
+    print(f"Seuil retenu : {best_threshold:.2f}")
 
     rows = []
     for X, y, split in [(X_val, y_val, "validation"), (X_test, y_test, "test")]:

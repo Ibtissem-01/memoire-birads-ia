@@ -45,26 +45,29 @@ def main():
     best_threshold = 0.5
     best_f1 = -1
     best_n_pca = None
+    best_c = None
 
     for n_pca in [50, 100, 200]:
-        model = Pipeline([
-            ("scaler", StandardScaler()),
-            ("pca", PCA(n_components=n_pca, random_state=u.RANDOM_STATE)),
-            ("svm", SVC(kernel="rbf", C=5, probability=True,
-                        class_weight="balanced", random_state=u.RANDOM_STATE)),
-        ])
+        for c_value in [0.5, 1, 2, 5]:
+            model = Pipeline([
+                ("scaler", StandardScaler()),
+                ("pca", PCA(n_components=n_pca, random_state=u.RANDOM_STATE)),
+                ("svm", SVC(kernel="rbf", C=c_value, probability=True,
+                            class_weight="balanced", random_state=u.RANDOM_STATE)),
+            ])
 
-        model.fit(X_train, y_train)
-        val_score = model.predict_proba(X_val)[:, 1]
-        threshold = u.choose_binary_threshold(y_val, val_score)
-        val_pred = (val_score >= threshold).astype(int)
-        val_metrics = u.metrics_binary(y_val, val_pred, val_score)
+            model.fit(X_train, y_train)
+            val_score = model.predict_proba(X_val)[:, 1]
+            threshold = u.choose_binary_threshold(y_val, val_score)
+            val_pred = (val_score >= threshold).astype(int)
+            val_metrics = u.metrics_binary(y_val, val_pred, val_score)
 
-        if val_metrics["f1_macro"] > best_f1:
-            best_f1 = val_metrics["f1_macro"]
-            best_model = model
-            best_threshold = threshold
-            best_n_pca = n_pca
+            if val_metrics["f1_macro"] > best_f1:
+                best_f1 = val_metrics["f1_macro"]
+                best_model = model
+                best_threshold = threshold
+                best_n_pca = n_pca
+                best_c = c_value
 
     rows = []
     for X, y, split in [(X_val, y_val, "validation"), (X_test, y_test, "test")]:
@@ -76,6 +79,7 @@ def main():
             "split": split,
             "threshold": best_threshold,
             "pca_components": best_n_pca,
+            "c_value": best_c,
         })
         rows.append(metrics)
 
@@ -100,6 +104,7 @@ def main():
     print(results)
     print(f"\nSeuil retenu : {best_threshold}")
     print(f"PCA retenue : {best_n_pca} composantes")
+    print(f"C retenu : {best_c}")
     print("Matrice de confusion test :")
     print(cm)
 

@@ -27,6 +27,8 @@ def main():
 
     best_model = None
     best_f1 = -1
+    best_n_pca = None
+    best_c_value = None
 
     for n_pca in [50, 100, 160]:
         for c_value in [0.5, 1, 2, 5]:
@@ -43,12 +45,20 @@ def main():
             if val_metrics["f1_macro"] > best_f1:
                 best_f1 = val_metrics["f1_macro"]
                 best_model = model
+                best_n_pca = n_pca
+                best_c_value = c_value
+
 
     val_metrics, val_pred = u.evaluate_multiclass(best_model, X_val, y_val, "validation")
     test_metrics, test_pred = u.evaluate_multiclass(best_model, X_test, y_test, "test")
 
     for row in [val_metrics, test_metrics]:
         row["model"] = "ResNet50 + PCA + SVM"
+
+    print("\nMeilleure configuration retenue :")
+    print(f"n_pca retenu : {best_n_pca}")
+    print(f"C retenu : {best_c_value}")
+    print(f"F1-score macro validation : {best_f1:.4f}")
 
     results = pd.DataFrame([val_metrics, test_metrics])
     results.to_csv(RESULTS_DIR / "results.csv", index=False)
